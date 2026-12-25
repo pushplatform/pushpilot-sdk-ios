@@ -2,6 +2,18 @@ name: ios-sdk-ci
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: macOS runner for a manual retry
+        type: choice
+        default: macos-26-intel
+        options:
+          - macos-26-intel
+          - macos-latest
+
+permissions:
+  contents: read
 
 concurrency:
   group: ios-ci-${{ github.workflow }}-${{ github.ref }}
@@ -10,9 +22,10 @@ concurrency:
 
 jobs:
   swift:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Check release metadata
         run: |
           python3 - <<'PYTHON'
@@ -25,7 +38,7 @@ jobs:
           PYTHON
       - name: Test on an available iPhone simulator
         run: |
-          udid=$(xcrun simctl list devices available | sed -n 's/.*iPhone.*(\([A-F0-9-]\{36\}\)).*/\1/p' | head -1)
+          udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for group in json.load(sys.stdin)["devices"].values() for d in group if d["name"].startswith("iPhone")))')
           test -n "$udid"
           # After App/Extension product split, only the Package scheme exposes the test action.
           xcodebuild test -scheme PushPlatformSDK-Package -destination "id=$udid" CODE_SIGNING_ALLOWED=NO
