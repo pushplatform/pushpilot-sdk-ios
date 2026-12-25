@@ -7,6 +7,12 @@ public class PushPlatform {
     /// Shared singleton instance
     public static let shared = PushPlatform()
 
+    /// Identifies the client library in grouped diagnostics.
+    public func setDiagnosticWrapper(_ name: String, version: String) {
+        guard name == "rn_ios" || name == "flutter_ios" else { return }
+        DiagnosticReporter.shared.setWrapper(name, version: version)
+    }
+
     private let configuration = Configuration.shared
     private let installationManager = InstallationManager.shared
     private let tokenRegistry = TokenRegistry()
@@ -106,14 +112,14 @@ public class PushPlatform {
     private var didStart = false
     private var deviceToken: String?
 
-    /// Initialize with an application id. The server address is https://api.pushpilot.ru and the registration omits environment.
+    /// Initialize with an application ID.
     public func initialize(_ applicationId: String, completion: ((Result<UUID, SDKError>) -> Void)? = nil) {
         initialize(InitializeOptions(applicationId: applicationId), completion: completion)
     }
 
     /// Initialize with an application UUID and options such as debugMode.
     /// Storage is always production unless an explicit legacy `environment` is passed.
-    /// APNs/VoIP sandbox comes from the provisioning profile (`Environment.automatic`), not from `url`.
+    /// APNs/VoIP sandbox comes from the provisioning profile (`Environment.automatic`).
     public func initialize(_ options: InitializeOptions, completion: ((Result<UUID, SDKError>) -> Void)? = nil) {
         DispatchQueue.main.async {
             if let previous = self.lastOptions,
@@ -144,6 +150,7 @@ public class PushPlatform {
                 debugMode: options.debugMode,
                 foregroundBannerFallback: options.foregroundBannerFallback
             )
+            DiagnosticReporter.shared.configure(appID, server: self.configuration.serverURL)
             RemoteNotificationIntegration.install()
             self.begin(applicationID: appID, reportedEnvironment: reportedEnvironment ?? "", completion: nil)
         }
@@ -182,12 +189,14 @@ public class PushPlatform {
                             self.tokenRegistry.flushPendingRegistrations()
                             self.delegate?.didInitialize(installationID: id)
                         case .failure(let error):
+                            DiagnosticReporter.shared.report("initialization")
                             self.delegate?.didFailRegisterTokens(error: error)
                         }
                         self.finishInitialization(result)
                     }
                 }
             } catch {
+                DiagnosticReporter.shared.report("storage")
                 let sdkError = error as? SDKError ?? .keychainAccessDenied
                 self.delegate?.didFailRegisterTokens(error: sdkError)
                 self.finishInitialization(.failure(sdkError))
@@ -421,6 +430,7 @@ extension PushPlatform: APNsTokenManagerDelegate {
     }
 
     func didFailToRegisterAPNsToken(error: Error) {
+        DiagnosticReporter.shared.report("token_fetch")
         delegate?.didFailRegisterTokens(error: error as? SDKError ?? .networkError(underlying: error))
     }
 }
@@ -433,6 +443,7 @@ extension PushPlatform: PushKitManagerDelegate {
     }
 
     func didFailToRegisterVoIPToken(error: SDKError) {
+        DiagnosticReporter.shared.report("token_fetch")
         delegate?.didFailRegisterTokens(error: error)
     }
 
@@ -593,6 +604,7 @@ extension PushPlatform: TokenRegistryDelegate {
         if provider == "apns_voip" { delegate?.didUpdateVoIPToken() }
     }
     func didFailToRegisterToken(provider: String, error: SDKError) {
+        DiagnosticReporter.shared.report("token_registration")
         delegate?.didFailRegisterTokens(error: error)
     }
 }

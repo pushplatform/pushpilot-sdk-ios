@@ -12,7 +12,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Configure SDK
         PushPlatform.shared.initialize(PushPlatform.InitializeOptions(
             applicationId: "00000000-0000-4000-8000-000000000001",
-            url: "https://api.pushplatform.example",
             environment: .development,
             debugMode: true
         ))

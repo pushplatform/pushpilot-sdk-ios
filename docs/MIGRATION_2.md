@@ -10,8 +10,8 @@ login/external user ID, при выходе — logout; VoIP и alert подпи
 
 React Native позволяет подключить слушатели до initialize. Нативные ранние события
 сохраняются до подключения соответствующего JS/Dart слушателя. Повторные initialize
-для той же конфигурации разделяют один запрос; смена application/server/environment
-в одном процессе отклоняется. Для фоновых APNs включите Remote notifications.
+с одинаковыми параметрами используют один запрос. Для смены конфигурации
+перезапустите приложение. Для фоновых APNs включите Remote notifications.
 Нативный AppDelegate может явно передать userInfo в
 `PushPlatform.shared.handleBackgroundNotification(userInfo)` и завершить собственный
 fetch callback. SDK также подключает автоматический AppDelegate bridge.
@@ -19,7 +19,7 @@ fetch callback. SDK также подключает автоматический
 
 ## Входящие звонки iOS
 
-Обычный initialize больше не создаёт PushKit registry или CallKit provider.
+Обычный initialize больше не создает PushKit registry или CallKit provider.
 В приложении должен быть ровно один владелец звонка и системного интерфейса.
 Если приложение уже использует PushKit + CallKeep/CallKit:
 
@@ -36,7 +36,7 @@ fetch callback. SDK также подключает автоматический
 `PushPlatform.shared.startVoIPNotifications { payload, completion in ... }`.
 Handler выполняется нативно и обязан сообщить реальный входящий звонок CallKit.
 PushPilot не реализует сигнализацию, WebRTC, ответ на звонок или аудио.
-Схема бизнес-полей произвольна: transport передаёт payload без интерпретации.
+Схема бизнес-полей произвольна: transport передает payload без интерпретации.
 Flutter `registerForVoIP()` проверяет наличие нативной интеграции.
 
 Отправка входящего звонка: `notification_type: "voip"`, `priority: "critical_voip"`,

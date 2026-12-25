@@ -57,12 +57,12 @@ end
 
 ## Подтверждение доставки при закрытом приложении
 
-iOS показывает баннер и не запускает приложение. Счётчик `received` в этом случае отправляет Notification Service Extension через `PushPlatformExtension` из пода. Без target баннер и открытие по нажатию остаются. Пока приложение открыто, `received` отправляет основной SDK.
+iOS показывает баннер и не запускает приложение. Счетчик `received` в этом случае отправляет Notification Service Extension через `PushPlatformExtension` из пода. Без target баннер и открытие по нажатию остаются. Пока приложение открыто, `received` отправляет основной SDK.
 
 1. В Xcode выберите **File → New → Target → Notification Service Extension**. На вопрос Activate scheme нажмите **Don't Activate**. Deployment Target совпадает с приложением и не ниже iOS 13.
 2. Bundle ID extension — bundle ID приложения плюс `.PushPlatformNotificationService`. Для `com.example.app` это `com.example.app.PushPlatformNotificationService`.
 3. На target приложения и на target extension включите capability **App Groups** и одну группу `group.<bundle id приложения>.pushplatform`. Для примера выше это `group.com.example.app.pushplatform`. В имени группы нет суффикса extension.
-4. Подключите отдельный target extension с PushPlatformExtension. Основному приложению нужен PushPlatformSDK; он уже подключён в разделе CocoaPods выше.
+4. Подключите отдельный target extension с PushPlatformExtension. Основному приложению нужен PushPlatformSDK; он уже подключен в разделе CocoaPods выше.
 
 ```ruby
 target 'PushPlatformNotificationServiceExtension' do
@@ -99,7 +99,7 @@ class NotificationService: UNNotificationServiceExtension {
 }
 ```
 
-В extension — только `import PushPlatformExtension`. `import PushPlatformSDK` даёт `No such module 'PushPlatformSDK'`, потому что полный SDK в NSE не линкуется. Extension не меняет заголовок, текст и картинку. React Native, Expo и Flutter этот target не создают. Его добавляет владелец приложения тем же способом.
+В extension — только `import PushPlatformExtension`. `import PushPlatformSDK` дает `No such module 'PushPlatformSDK'`, потому что полный SDK в NSE не линкуется. Extension не меняет заголовок, текст и картинку. React Native, Expo и Flutter этот target не создают. Его добавляет владелец приложения тем же способом.
 
 Получите UUID приложения PushPilot. Регистрация устройства секретный ключ не отправляет.
 
@@ -168,7 +168,7 @@ PushPlatform.shared.login(userID: "user-123") { result in
     // Обработка результата; при изменении UI перейдите на main queue.
 }
 PushPlatform.shared.logout { result in
-    // Удаляется привязка пользователя; installation остаётся.
+    // Удаляется привязка пользователя; installation остается.
 }
 ```
 
@@ -189,7 +189,7 @@ PushPlatform.shared.logout { result in
 - Регистрация installation, APNs/VoIP-токенов и привязка внешнего пользователя через `login`/`logout`.
 - Обработка уведомлений в foreground и нажатий через переданные системные callbacks. Дедупликация по `event_id` работает в памяти текущего процесса; SDK не может отменить уже показанное системой фоновое уведомление.
 - Повторные попытки регистрации токенов и login/logout при сетевых ошибках, HTTP 429 и 5xx. При недоступности сети SDK повторяет инициализацию и регистрацию после восстановления соединения.
-- Нативный VoIP handler передаёт входящий вызов приложению; приложение управляет CallKit, ответом, завершением и аудиотранспортом.
+- Нативный VoIP handler передает входящий вызов приложению; приложение управляет CallKit, ответом, завершением и аудиотранспортом.
 - Разрешения, категории действий, переходы внутри приложения, rich media и обработка silent push настраиваются приложением. Доставка и фоновые запуски зависят от APNs и iOS.
 - SDK не содержит сертификатов или подписанного бинарного framework: установка из исходников не требует signing самого пакета. Реальный APNs требует корректно подписанного приложения и серверной конфигурации; проверяйте доставку отдельно на устройстве.
 - `debugMode: true` предназначен для разработки: логи могут содержать идентификаторы пользователя и installation.
@@ -197,9 +197,9 @@ PushPlatform.shared.logout { result in
 [Исходники примера](Example/), [история изменений](CHANGELOG.md), [Issues](https://github.com/pushplatform/pushpilot-sdk-ios/issues). Лицензия — [MIT](LICENSE).
 
 
-### Текущий контракт (2.0.3)
+### Текущий контракт (2.0.4)
 
-`initialize` принимает UUID приложения либо options с applicationId и debugMode. Sandbox APNs определяется профилем подписания. Секретный ключ для регистрации не нужен. `login(userID:metadata:)` записывает metadata в теги пользователя. `getDeviceToken()` возвращает последний hex APNs-токен или `nil`, пока система его не выдала. `preventDefault()` на показе в foreground скрывает баннер, звук и бейдж, если вызван до возврата делегата. При тапе SDK сам отправляет `PUT /notifications/{id}`, даже если приложение было закрыто; до `initialize` открытие ждёт в очереди. `notification.notificationID` — id из ответа `POST /notifications`, он не попадает в `customData`. `getSubscriptionID()` возвращает id подписки APNs после регистрации токена.
+`initialize` принимает UUID приложения либо options с applicationId и debugMode. Sandbox APNs определяется профилем подписания. Секретный ключ для регистрации не нужен. `login(userID:metadata:)` записывает metadata в теги пользователя. `getDeviceToken()` возвращает последний hex APNs-токен или `nil`, пока система его не выдала. `preventDefault()` на показе в foreground скрывает баннер, звук и бейдж, если вызван до возврата делегата. При тапе SDK сам отправляет `PUT /notifications/{id}`, даже если приложение было закрыто; до `initialize` открытие ждет в очереди. `notification.notificationID` — id из ответа `POST /notifications`, он не попадает в `customData`. `getSubscriptionID()` возвращает id подписки APNs после регистрации токена.
 
 ### Unified application contract
 
@@ -208,3 +208,7 @@ No project or environment selection is required. Existing explicit environment a
 The SDK reports actual model, OS/SDK/app versions, language, time zone, notification permission and device kind. Unknown values remain unknown; emulator/simulator detection is not device attestation. A test subscription is a separate console flag.
 Metadata refreshes on foreground entry and after a permission change.
 APNs sandbox/production is a transport property: the SDK derives it from simulator/build entitlement when environment is omitted. Configure Push Notifications in Xcode and use a provisioning profile with the correct aps-environment.
+
+## Диагностика
+
+Откройте «Разработка → Диагностика → SDK» в кабинете PushPilot. Отчет включает ID приложения, платформу, код ошибки и версии SDK, приложения и ОС при наличии. В отчет не включаются токены, содержимое уведомлений, текст исключения и ID устройства. Одинаковый код отправляется не чаще раза в 15 минут в рамках одного процесса. Повторы при сбое сети хранятся в памяти.

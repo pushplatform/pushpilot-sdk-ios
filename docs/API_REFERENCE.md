@@ -49,8 +49,8 @@ VoIP подключается отдельно. Повторная инициа�
 
 При собственной UNUserNotificationCenter/AppDelegate интеграции доступны
 `handleBackgroundNotification`, `handleForegroundNotification` и
-`handleNotificationResponse`. Счётчики доставки/открытия SDK отправляет сам.
-`notificationID` отделён от пользовательского customData.
+`handleNotificationResponse`. Счетчики доставки/открытия SDK отправляет сам.
+`notificationID` отделен от пользовательского customData.
 
 ## VoIP
 
@@ -71,6 +71,6 @@ VoIP подключается отдельно. Повторная инициа�
 ## Ошибки
 
 Completion возвращает SDKError: notConfigured, networkError, apiError, invalidToken,
-maxRetriesExceeded или keychainAccessDenied. Случай invalidAPIKey сохранён для совместимости; ключ отправки не является параметром initialize. HTTP status/message доступны в apiError.
+maxRetriesExceeded или keychainAccessDenied. Случай invalidAPIKey сохранен для совместимости; ключ отправки не является параметром initialize. HTTP status/message доступны в apiError.
 Ошибка регистрации не означает готовую подписку. Секреты серверной отправки не
 используются для device registration.

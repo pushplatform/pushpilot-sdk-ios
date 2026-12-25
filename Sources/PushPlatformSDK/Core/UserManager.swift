@@ -70,6 +70,8 @@ class UserManager {
                     self.desired = nil
                     latest.completion?(.success(()))
                 case .failure(let error):
+                    if case .networkError = error { DiagnosticReporter.shared.report("network") }
+                    else { DiagnosticReporter.shared.report("api_request") }
                     if self.isRetryable(error), latest.attempt < 5 {
                         let delay = pow(2.0, Double(latest.attempt))
                         latest.attempt += 1

@@ -1,4 +1,4 @@
-# Быстрый старт — iOS SDK 2.0.3
+# Быстрый старт — iOS SDK 2.0.4
 
 ## Установка
 
@@ -66,7 +66,7 @@ PushPlatform.shared.logout { result in
 Добавьте Notification Service Extension и подключите его отдельный pod
 и настройте одну App Group `group.<app bundle ID>.pushplatform` в обоих targets и
 provisioning profiles. В NotificationService.swift используйте
-`import PushPlatformExtension`. Полный пример приведён в [README](../README.md).
+`import PushPlatformExtension`. Полный пример приведен в [README](../README.md).
 
 ```ruby
 target 'PushPlatformNotificationServiceExtension' do
@@ -77,7 +77,7 @@ end
 ## Входящие звонки
 
 Включите Background Modes → Voice over IP. Приложение владеет одним CallKit
-provider. При своём PushKit registry передавайте токен в `registerVoIPToken` и
+provider. При своем PushKit registry передавайте токен в `registerVoIPToken` и
 payload в `handleVoIPNotification`. Альтернатива —
 `startVoIPNotifications(handler:)` с нативным обработчиком приложения.
 Обработчик сообщает вызов в CallKit и завершает PushKit callback после

@@ -57,6 +57,7 @@ final class NotificationOpenReporter {
         for id in ids {
             let finished: (Result<Void, SDKError>) -> Void = { [weak self] result in
                 guard case .failure(let error) = result else { return }
+                if let self { DiagnosticReporter.shared.report(self.kind == .opened ? "open" : "receipt") }
                 Logger.warning("Notification event was not recorded: \(error)")
                 let retryable: Bool
                 switch error {

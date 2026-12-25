@@ -13,6 +13,16 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check release metadata
+        run: |
+          python3 - <<'PYTHON'
+          import pathlib, re
+          source = pathlib.Path('Sources/PushPlatformSDK/Core/DiagnosticReporter.swift').read_text()
+          version = re.search(r'static let version = "([0-9.]+)"', source)[1]
+          for pod in ('PushPlatformSDK', 'PushPlatformExtension'):
+              spec = pathlib.Path(pod + '.podspec').read_text()
+              assert re.search(r's\.version\s*=\s*["\']([0-9.]+)', spec)[1] == version, pod
+          PYTHON
       - name: Test on an available iPhone simulator
         run: |
           udid=$(xcrun simctl list devices available | sed -n 's/.*iPhone.*(\([A-F0-9-]\{36\}\)).*/\1/p' | head -1)
