@@ -102,7 +102,7 @@ if runs:
         success) return 0 ;;
         queued|waiting|pending|requested|in_progress)
             if [[ $check == --check ]]; then
-                echo "Проверки ещё идут — $url/actions/runs/${state%% *}"
+                echo "Проверки еще идут — $url/actions/runs/${state%% *}"
                 return 0
             fi
             gh run watch "${state%% *}" --repo "$repo" --interval 15 --exit-status ;;
@@ -135,7 +135,7 @@ target=$(ref_sha "refs/tags/$tag^{}")
 [[ ${target:-$(ref_sha "refs/tags/$tag")} == "$head" ]] || fail "Тег $tag изменился."
 
 notes=$(awk -v v="$version" '/^# / {active=($2==v); next} active && !/Выпуск проверяет тег и публикует обе библиотеки CocoaPods/ {print}' CHANGELOG.md)
-gh release create "$tag" --repo "$repo" --verify-tag --title "PushPilot iOS SDK $version" --notes-file - <<NOTES
+gh release create "$tag" --repo "$repo" --verify-tag --title "v$version" --notes-file - <<NOTES
 $notes
 
 ### Swift Package Manager
