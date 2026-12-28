@@ -18,6 +18,37 @@ PushPlatform.shared.initialize(.init(
 PushPlatform.shared.initialize("YOUR_APPLICATION_UUID")
 ```
 
+## Ключи и сертификаты
+
+В кабинете PushPilot выберите приложение и откройте «Интеграция» → «Push-провайдеры». Настройте только нужные каналы. Если в команде уже есть действующие ключи, используйте их с разрешения владельца.
+
+> Закрытые ключи, пароли и сервисные токены храните в защищенном месте. Не добавляйте их в приложение, примеры кода или Git.
+
+### Apple · APNs
+
+#### Регистрация приложения
+
+1. Войдите с Apple Account и [вступите в Apple Developer Program](https://developer.apple.com/programs/enroll/) как физическое лицо или организация. Если компания уже участвует в программе, попросите приглашение в ее команду. Для выпуска ключа или сертификата нужна роль Account Holder или Admin.
+2. В Certificates, Identifiers & Profiles откройте Identifiers. Выберите существующий или [зарегистрируйте новый App ID](https://developer.apple.com/help/account/identifiers/register-an-app-id/) с точным Bundle ID из Xcode. Включите Push Notifications для App ID и в Xcode → Signing & Capabilities у приложения.
+3. Выберите один способ авторизации. Для нового подключения рекомендуем ключ `.p8`. Если уже используете сертификат APNs, подойдет `.p12`.
+
+#### Ключ .p8
+
+1. В Apple Developer откройте Keys → «+». Задайте имя, включите Apple Push Notification service и нажмите Configure. Выберите окружение, соответствующее подписи сборки. Для ключа Topic Specific укажите нужные темы приложения.
+2. [Зарегистрируйте ключ](https://developer.apple.com/help/account/keys/create-a-private-key) и нажмите Download. Сохраните файл `.p8` в защищенном месте. Повторно скачать его нельзя.
+3. Скопируйте Key ID из карточки ключа и [Team ID](https://developer.apple.com/help/glossary/team-id/) из Membership details. В PushPilot выберите APNs → «Ключ .p8», укажите Bundle ID, Team ID и Key ID, загрузите файл и сохраните настройки.
+
+#### Сертификат .p12
+
+1. На Mac откройте «Связку ключей». Через Ассистент сертификации [создайте запрос CSR](https://developer.apple.com/help/account/certificates/create-a-certificate-signing-request/) и сохраните его на диск.
+2. В Apple Developer откройте Certificates → «+», выберите Apple Push Notification service SSL для нужного App ID и загрузите CSR. [Скачайте сертификат](https://developer.apple.com/help/account/capabilities/communicate-with-apns-using-a-tls-certificate) и откройте файл `.cer` на том же Mac.
+3. В разделе «Мои сертификаты» выберите сертификат APNs вместе с его закрытым ключом. Экспортируйте их в `.p12` и задайте пароль. Если ключа под сертификатом нет, откройте связку ключей, в которой создавали CSR.
+4. В PushPilot выберите APNs → «Сертификат .p12», укажите Bundle ID, загрузите файл и введите пароль экспорта. Обновите сертификат до истечения срока действия.
+
+### Проверка подключения
+
+После подключения SDK разрешите уведомления на своем устройстве. Проверьте активную подписку в «Аудитория» → «Пользователи и устройства» → «Подписки». Отправьте одно уведомление на эту установку и проверьте результат в «Отправках». При сохранении PushPilot проверяет формат данных. Успешная отправка подтверждает доступ к провайдеру.
+
 ## Установка через Swift Package Manager (рекомендуется)
 
 Swift Package Manager (SPM) — основной способ установки SDK и получения новых версий. Новые версии выпускаются через Git-теги и GitHub Releases в этом репозитории; их доступность в SPM не зависит от публикации в CocoaPods Trunk.
@@ -177,7 +208,7 @@ PushPlatform.shared.logout { result in
 ## Настройка APNs
 
 1. Для Bundle ID приложения включите Push Notifications в Apple Developer и добавьте capability **Push Notifications** в Xcode. Signing profile должен включать entitlement `aps-environment`.
-2. На стороне сервера PushPilot настройте APNs authentication key (`.p8`, Key ID, Team ID) либо поддерживаемый сервером сертификат. Эти данные остаются на сервере.
+2. В кабинете PushPilot настройте [ключ или сертификат APNs](#ключи-и-сертификаты) для этого Bundle ID.
 3. Согласуйте Bundle ID, APNs topic и окружение: `.development` для sandbox, `.production` для production. SDK не меняет signing и entitlements; `aps-environment` определяется профилем подписи, а не `Info.plist`.
 4. Для silent push добавьте **Background Modes → Remote notifications** и обработчик `application(_:didReceiveRemoteNotification:fetchCompletionHandler:)` в приложении. SDK не предоставляет отдельного публичного обработчика фонового обновления.
 5. Для реальных VoIP-звонков добавьте **Background Modes → Voice over IP**, настройте серверный VoIP topic и отправляйте `call_id` в формате UUID и `caller_name`. Приложение владеет CallKit provider. Передавайте VoIP-токен в `registerVoIPToken` из своего PushKit registry либо вызовите `startVoIPNotifications(handler:)` с нативным обработчиком, который сообщает входящий в CallKit. Обычная инициализация SDK не включает VoIP.
